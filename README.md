@@ -1,213 +1,117 @@
 <div align="center">
 
-<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/hero-still.webp"><img src="docs/art/hero.webp" width="100%" alt="MathForge: the name as red-hot iron on a forge wall. A hammer strikes a glowing bar on the anvil and sparks fly"></picture>
+<a href="https://rajdipdhar2007.github.io/MathForge/"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/hero-still.webp"><img src="docs/art/hero.webp" width="100%" alt="MathForge: the name as red-hot iron on a forge wall. A hammer strikes a glowing bar on the anvil and sparks fly"></picture></a>
 
-### Type an equation. Watch it come alive.
+### Maths you can hold: a calculator, a graph plate, a calculus bench and a lathe, in a working forge.
 
-Symbolic derivatives of any order &nbsp;·&nbsp; Implicit graphs via marching squares<br>A slider for every parameter &nbsp;·&nbsp; Zero charting libraries, pure Canvas
+**[Open MathForge in your browser](https://rajdipdhar2007.github.io/MathForge/)** &nbsp;·&nbsp; free, no account, works offline after the first visit
 
-<br/>
-
-[![React](https://img.shields.io/badge/React-18.3-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.5-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Vite](https://img.shields.io/badge/Vite-5.3-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)
-[![Tailwind](https://img.shields.io/badge/Tailwind-3.4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
-[![math.js](https://img.shields.io/badge/math.js-13-F58025?style=for-the-badge)](https://mathjs.org/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-facc15?style=for-the-badge)](LICENSE)
-
-<br/>
+![React 19](https://img.shields.io/badge/React_19-7A2E12?style=for-the-badge&logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript_6-A8431A?style=for-the-badge&logo=typescript&logoColor=white)
+![three.js](https://img.shields.io/badge/three.js-2B2622?style=for-the-badge&logo=threedotjs&logoColor=white)
+[![Test and publish](https://img.shields.io/github/actions/workflow/status/RajdipDhar2007/MathForge/pages.yml?style=for-the-badge&label=tests&color=D9601A)](https://github.com/RajdipDhar2007/MathForge/actions/workflows/pages.yml)
+![MIT](https://img.shields.io/badge/license-MIT-E89A2C?style=for-the-badge)
 
 </div>
 
-<a name="-see-it-in-action"></a>
+<a name="see-it-in-action"></a>
 <picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/title-see-still.webp"><img src="docs/art/title-see.webp" width="100%" alt="See it work: See it in action"></picture>
 
-<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/show-still.webp"><img src="docs/art/show.webp" width="100%" alt="A laptop on the forge bench plays real MathForge screens, basic, scientific, graphing and calculus, between glowing iron pi, sigma, root and infinity signs"></picture>
-
-<div align="center">
-  <img src="assets/graph-demo.svg" alt="Animated MathForge graph: sine, cosine with a parameter slider, and a circle being plotted" width="85%"/>
-  <br/><sub><i>Sine, a slider-driven cosine, and the implicit circle <code>x² + y² = 25</code> — all plotted live on a raw HTML5 Canvas.</i></sub>
-</div>
-
-<a name="-screenshots"></a>
-<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/title-tour-still.webp"><img src="docs/art/title-tour.webp" width="100%" alt="Screenshots"></picture>
-
-<div align="center">
-  <img src="assets/screenshots/graphing-dark.png" alt="Graphing mode in dark theme with four equations, a parameter slider and an implicit circle" width="92%"/>
-  <br/><sub><i>Graphing — multiple equations, an auto-generated slider for <code>a</code>, and implicit curves.</i></sub>
-</div>
-
-<br/>
+<a href="https://rajdipdhar2007.github.io/MathForge/"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/show-still.webp"><img src="docs/art/show.webp" width="100%" alt="A laptop on the forge bench plays real MathForge screens, the calculator, the graph plate, the lathe and a lesson, between glowing iron pi, sigma, root and infinity signs"></picture></a>
 
 <table>
 <tr>
-<td width="50%" align="center"><img src="assets/screenshots/scientific-dark.png" alt="Scientific mode with history panel"/><br/><sub><b>Scientific</b> — live evaluation + history</sub></td>
-<td width="50%" align="center"><img src="assets/screenshots/calculus-dark.png" alt="Calculus panel with symbolic differentiation"/><br/><sub><b>Calculus</b> — symbolic d/dx, integrals, signum</sub></td>
+<td width="50%"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/calculator-still.webp"><img src="docs/media/calculator.webp" width="100%" alt="Real recording: the keys of the 3D brass calculator go down as 7 times 8 plus 144 divided by 6 is typed"></picture><br><sub><b>Calculate.</b> Every key moves and clicks.</sub></td>
+<td width="50%"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/graph-still.webp"><img src="docs/media/graph.webp" width="100%" alt="Real recording: a slider changes a sine curve made of glowing wire on a steel plate"></picture><br><sub><b>Graph.</b> Curves are glowing wire on a steel plate.</sub></td>
 </tr>
 <tr>
-<td width="50%" align="center"><img src="assets/screenshots/graphing-light.png" alt="Graphing mode in light theme"/><br/><sub><b>Light theme</b> — one click, fully persisted</sub></td>
-<td width="50%" align="center"><img src="assets/screenshots/basic-mobile.png" alt="Basic mode on a phone" width="200"/><br/><sub><b>Mobile</b> — tab bar layout</sub></td>
+<td><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/lathe-still.webp"><img src="docs/media/lathe.webp" width="100%" alt="Real recording: the lathe cuts a goblet from the formula of its outline, with sparks flying"></picture><br><sub><b>Lathe.</b> A formula becomes a solid piece of metal.</sub></td>
+<td><img src="docs/media/calculus.webp" width="100%" alt="Screenshot: the calculus bench shows a curve, its tangent bar, its derivative and each rule used"><br><sub><b>Calculus.</b> A steel bar shows the slope, with every rule explained.</sub></td>
 </tr>
 </table>
 
-<a name="-why-mathforge"></a>
-<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/title-modes-still.webp"><img src="docs/art/title-modes.webp" width="100%" alt="Four modes: Why MathForge"></picture>
+<sub>These four are real captures of the running app.</sub>
 
-<table>
-<tr>
-<td width="50%" valign="top">
+<a name="four-machines"></a>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/title-modes-still.webp"><img src="docs/art/title-modes.webp" width="100%" alt="Four machines"></picture>
 
-### 🔢 Basic
-Everyday arithmetic with memory keys **MC / MR / M+ / M−**, wrapped in a glassy, responsive keypad.
+MathForge is a maths workshop inside a blacksmith's forge. It is for students, and for anyone who wants an answer and a reason for it.
 
-### 🧪 Scientific
-Trig, logs, powers, roots, factorial, `|x|`, `π`, `e`, a **Deg/Rad** toggle, and real operator precedence thanks to a live math.js parser.
-
-</td>
-<td width="50%" valign="top">
-
-### 📈 Graphing
-Multi-function plotting, **implicit relations** like `y² = x³`, pan, zoom, hover coordinates, saved equations and **PNG export**.
-
-### ∫ Calculus
-Symbolic derivatives, numeric definite integrals, term-by-term indefinite integrals, and an exact **signum solver**.
-
-</td>
-</tr>
-</table>
-
-<div align="center">
-
-| 🌗 Dark / Light | ⌨️ Full keyboard | 💾 Persistent | 📱 Responsive | 🛡️ Crash-proof |
-|:---:|:---:|:---:|:---:|:---:|
-| Animated slider toggle | Type, arrows, Enter, Esc | Theme, mode, history, graphs | Rail on desktop, tabs on mobile | Readable inline errors |
-
-</div>
-
-<a name="-the-cool-engineering-bits"></a>
-<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/title-inside-still.webp"><img src="docs/art/title-inside.webp" width="100%" alt="Inside the forge: The cool engineering bits"></picture>
-
-<details open>
-<summary><b>📐 A from-scratch graphing engine (no chart library)</b></summary>
-<br/>
-
-`GraphCanvas.tsx` draws straight onto the Canvas 2D API. Each equation is compiled by `compileGraphExpression` into one of three shapes:
-
-| Form | Strategy |
+| Machine | What it does |
 |---|---|
-| `y = f(x)` | single sweep, one sample per pixel column |
-| `x = f(y)` | single sweep, one sample per pixel row |
-| anything else (`x² + y² = 25`, `y² = x³`) | **marching squares** on the zero contour of `left(x,y) − right(x,y)` |
+| **Calculator** | Scientific keys, memory, degrees or radians, and the working shown step by step. Includes physical constants and unit conversion. It takes order seriously: `2+3*4` is 14. |
+| **Graph plate** | Draws `y = f(x)`, `x^2+y^2 = 25`, `y < x+1`, `r = 2cos(3t)` and `(cos(t), sin(2t))`. Marks zeros, tops, bottoms and crossings. Any other letter becomes a dial. A pattern book holds 23 curves to start from. |
+| **Calculus bench** | Slope with a step-by-step derivative of any order, area with bars you can count, Taylor series, limits, and solving equations. |
+| **Lathe** | Spins a formula into a solid. Gives volume, surface and weight in iron, copper, brass, silver, gold or titanium, cuts it in half, and saves an STL for a 3D printer. |
 
-Grid spacing snaps to "nice numbers" (1 / 2 / 5 × 10ⁿ) as you zoom.
+<a name="learn-and-play"></a>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/title-play-still.webp"><img src="docs/art/title-play.webp" width="100%" alt="Learn and play"></picture>
 
-</details>
-
-<details>
-<summary><b>🎚️ Auto-generated sliders</b></summary>
-<br/>
-
-Write `a*sin(x) + b` and MathForge spots `a` and `b`, then spawns a labelled slider for each. Any number of parameters, across any number of equations, updating the plot as you drag.
-
-</details>
-
-<details>
-<summary><b>∫ A calculus toolkit that is honest about its limits</b></summary>
-<br/>
-
-- **Differentiation** — fully symbolic, any order, via math.js `derivative()`.
-- **Definite integration** — composite Simpson's rule with expression limits like `pi/2`; works even with no closed-form antiderivative.
-- **Indefinite integration** — scoped symbolic integrator (power rule, sin, cos, exp, 1/x, √x). Unsupported terms are reported, never guessed.
-- **Signum solving** — ∫ sign(f(x)) dx by locating every zero-crossing (fine scan + bisection) and summing signed segment lengths exactly.
-
-All calculus runs in radians; `log` is base-10 everywhere (rewritten to `ln(x)/ln(10)` internally).
-
-</details>
+- **10 short lessons**, each done with your hands on a machine: what comes first, degrees and radians, moving a curve, waves, slope, the four rules, area, the big surprise that links them, spinning solids, and building sin from powers.
+- **Hammer time:** mental maths. Every right answer is a blow on hot metal, and you forge seven pieces. You can turn the clock off.
+- **Order book:** 16 orders. Bend a glowing wire into the groove a customer sent.
+- **Pour by eye:** say how much metal fits under a curve before you pour it.
+- **Weigh-in:** turn a part that weighs exactly what was asked.
+- **Progress:** a shelf of forged pieces, 14 medals, 8 ranks, new finishes for the calculator, and three small ideas a day. Skipping a day costs nothing.
 
 <details>
-<summary><b>🎯 Calculator correctness details</b></summary>
-<br/>
+<summary><b>Keyboard</b></summary>
 
-- **Expression-based engine** — a full expression is re-evaluated on every keystroke, so precedence and nesting are mathematically correct instead of left-to-right chaining.
-- **Deg/Rad** — `sin`, `cos`, `tan` and inverses are rebound in the evaluation scope.
-- **`log` vs `ln`** — `log` is base-10, `ln` is natural (vanilla math.js differs).
-- **Auto-closing brackets** — pressing `sin` types `sin(|)` with the caret inside. The display is a real text input with caret tracking.
-- **Nested expressions** — `(3*nthRoot(6,4)/2) + sqrt(2)` just works.
+| Key | Does |
+|---|---|
+| `0`-`9` `+` `-` `*` `/` | calculator keys |
+| `Enter` `Backspace` `Esc` | work it out, delete, clear |
+| `Alt` + `1` to `6` | change bench |
+| arrows, `+` `-` `Home` | move, zoom and reset the view |
 
 </details>
 
-<a name="-quick-start"></a>
+<a name="quick-start"></a>
 <picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/title-start-still.webp"><img src="docs/art/title-start.webp" width="100%" alt="Quick start"></picture>
 
-> Requires **Node.js 18+**
+You need Node 22 or newer.
 
 ```bash
 git clone https://github.com/RajdipDhar2007/MathForge.git
 cd MathForge
 npm install
-npm run dev        # → http://localhost:5173
+npm run dev       # start it on your computer
+npm test          # 109 tests of the maths
+npm run build     # type check and build into dist/
 ```
 
-| Command | What it does |
-|---|---|
-| `npm run dev` | start the dev server |
-| `npm run build` | type-check and build to `dist/` |
-| `npm run preview` | preview the production build |
-| `npm run lint` | run ESLint |
+<a name="inside-the-forge"></a>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/title-inside-still.webp"><img src="docs/art/title-inside.webp" width="100%" alt="Inside the forge"></picture>
 
-<a name="️-project-map"></a>
-<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/title-map-still.webp"><img src="docs/art/title-map.webp" width="100%" alt="Project map"></picture>
-
-```text
-src/
-├── components/   Basic · Scientific · Graphing · Calculus · Sidebar · Display · History
-├── hooks/        useCalculatorEngine · useLocalStorage
-├── context/      ThemeContext
-├── utils/        mathEngine.ts   ← parsing, graph compiling, calculus
-└── types/
+```
+src/math/   calculator, graph tracing, derivatives with steps, integrals, limits, solving
+src/gl/     the forge, calculator, plate, lathe, anvil, metals, and automatic quality
+src/data/   lessons, orders, curve patterns, constants
+src/game/   questions, progress and sound
+src/ui/     the panels
 ```
 
-<a name="-contributing"></a>
+- Formulas are read by mathjs and compiled. The text you type is never run as code.
+- Every antiderivative is checked by differentiating it again. If MathForge knows no formula, it says so and gives the number.
+- The picture lowers its own quality if a device struggles. Without WebGL 2 it falls back to flat drawings.
+- It works on phones and with a keyboard, and stays calm when your device asks for reduced motion.
+- **Why it changed:** version 1 used React 18 and Tailwind with a flat canvas. This version uses React 19, plain CSS and three.js, because real metal, light and moving machines need real 3D.
+
+**How exact is it?** The calculator keeps about 15 digits and shows 12. Zeros and crossings are searched for in the window you see, so extremely thin wiggles can be missed. Limits are worked out by getting closer and closer, which is strong evidence and not a proof.
+
+**Credits:** foundry hall, metal, brick, wood, hammer and vice from [Poly Haven](https://polyhaven.com) (CC0). Physical constants from [CODATA 2022, NIST](https://physics.nist.gov/cuu/Constants/). Metal densities from the CRC Handbook. Built with [three.js](https://threejs.org), [mathjs](https://mathjs.org), [React](https://react.dev), [KaTeX](https://katex.org) and [zustand](https://github.com/pmndrs/zustand).
+
+<a name="contributing"></a>
 <picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/title-join-still.webp"><img src="docs/art/title-join.webp" width="100%" alt="Lend a hand: Contributing"></picture>
 
-Ideas, bugs and PRs are all welcome.
-
-1. Fork the repo
-2. `git checkout -b feature/your-feature`
-3. `git commit -m "Add some feature"`
-4. `git push origin feature/your-feature`
-5. Open a pull request
-
-Please run `npm run lint` and `npm run build` first.
-
-<br/>
-
-## 🌟 Support the project
-
-If MathForge saved you a trip to a graphing calculator, helped you study, or just looked cool:
-
-<div align="center">
-
-**⭐ Star it &nbsp;·&nbsp; 🍴 Fork it &nbsp;·&nbsp; 📣 Share it &nbsp;·&nbsp; 🐛 Report a bug**
-
-</div>
-
-<br/>
-
-## 📄 License
-
-Released under the **MIT License** — see [`LICENSE`](./LICENSE).
-
-<br/>
+Ideas, bug reports and new orders for the order book are welcome. Fork it, make a branch, run `npm test`, `npm run lint` and `npm run build`, then open a pull request.
 
 <div align="center">
 
 <a href="https://github.com/RajdipDhar2007/MathForge/stargazers"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/foot-still.webp"><img src="docs/art/foot.webp" width="100%" alt="Strike a star: white-hot iron letters and a star lying in burning coals"></picture></a>
 
-<br/>
-
-**A [RAJDIP DHAR](https://github.com/RajdipDhar2007) PROJECT** &nbsp;·&nbsp; If MathForge helped you, a ⭐ on the repo is the best thank-you.
-
 <sub>The films on this page are 3D scenes built and path traced in Blender for this README. The screens in them play the app's real screenshots. Models and textures from <a href="https://polyhaven.com">Poly Haven</a> (CC0).</sub>
+
+Released under the [MIT License](LICENSE). Made by [Rajdip Dhar](https://github.com/RajdipDhar2007).
 
 </div>

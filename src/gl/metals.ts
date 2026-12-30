@@ -1,0 +1,3 @@
+export type Metal = 'iron' | 'copper' | 'brass' | 'silver' | 'gold' | 'titanium';
+/** Densities at room temperature in g/cm³ (CRC Handbook). Brass depends on the mix: 70% copper, 30% zinc here. */
+export const METALS: Record<Metal, { name: string; color: string; rough: number; density: number }> = { iron: { name: 'Iron', color: '#a3a8ad', rough: 0.3, density: 7.87 }, copper: { name: 'Copper', color: '#e08a62', rough: 0.2, density: 8.96 }, brass: { name: 'Brass', color: '#dcab54', rough: 0.18, density: 8.53 }, silver: { name: 'Silver', color: '#f3f2ee', rough: 0.12, density: 10.49 }, gold: { name: 'Gold', color: '#ffc85a', rough: 0.14, density: 19.3 }, titanium: { name: 'Titanium', color: '#b4adb0', rough: 0.34, density: 4.51 } };

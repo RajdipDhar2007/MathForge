@@ -1,0 +1,23 @@
+{
+  "name": "MathForge",
+  "short_name": "MathForge",
+  "description": "A 3D maths workshop. A real calculator with keys you can press, graphs in glowing wire, areas in hot metal, and formulas turned on a lathe.",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#14100e",
+  "theme_color": "#14100e",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

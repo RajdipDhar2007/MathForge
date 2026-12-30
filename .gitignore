@@ -6,3 +6,6 @@ dist-ssr
 .vscode/*
 !.vscode/extensions.json
 npm-debug.log*
+*.tsbuildinfo
+/vite.config.js
+/vite.config.d.ts

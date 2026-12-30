@@ -1,0 +1,2 @@
+export type Item = 'nail' | 'horseshoe' | 'hook' | 'knife' | 'key' | 'sword' | 'crown';
+export const ITEMS: { id: Item; name: string; need: number }[] = [{ id: 'nail', name: 'Nail', need: 5 }, { id: 'hook', name: 'Hook', need: 11 }, { id: 'horseshoe', name: 'Horseshoe', need: 18 }, { id: 'key', name: 'Key', need: 26 }, { id: 'knife', name: 'Knife', need: 35 }, { id: 'sword', name: 'Sword', need: 45 }, { id: 'crown', name: 'Crown', need: 56 }];

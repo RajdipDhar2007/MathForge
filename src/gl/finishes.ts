@@ -1,0 +1,3 @@
+export type Finish = 'iron' | 'copper' | 'steel' | 'brass' | 'blued' | 'gold';
+export const FINISHES: Record<Finish, { name: string; color: string; metal: number; rough: number; need: number }> = { iron: { name: 'Cast iron', color: '#2f3336', metal: 0.8, rough: 0.55, need: 0 }, copper: { name: 'Copper', color: '#c4704a', metal: 1, rough: 0.3, need: 1 }, steel: { name: 'Brushed steel', color: '#b8bec4', metal: 1, rough: 0.34, need: 2 }, brass: { name: 'Brass', color: '#c9943f', metal: 1, rough: 0.28, need: 3 }, blued: { name: 'Blued steel', color: '#27407e', metal: 1, rough: 0.22, need: 4 }, gold: { name: 'Gold', color: '#f2b443', metal: 1, rough: 0.16, need: 6 } };
+

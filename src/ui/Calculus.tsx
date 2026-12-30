@@ -1,0 +1,45 @@
+import { useEffect, useMemo, useRef } from 'react';
+import { useStore, type CTab } from '../store';
+import { antiderivative, differentiate, f1, integral, limit, riemann, solve, taylor, type Rule } from '../math/calculus';
+import { useProgress } from '../game/progress';
+import { Formula, Range, fmt } from './bits';
+import { safe, seriesText } from './plate';
+
+const TABS: [CTab, string][] = [['slope', 'Slope'], ['area', 'Area'], ['series', 'Series'], ['limit', 'Limit'], ['solve', 'Solve']];
+const IDEAS: Record<CTab, string[]> = { slope: ['x^3/6 - x', 'x*sin(x)', '3exp(-x^2/4)', 'sin(x^2)', 'x/(1+x^2)'], area: ['x^2/3', '3sin(x)', '4 - x^2/4', '1/x', 'exp(-x^2)'], series: ['sin(x)', 'exp(x)', 'ln(1+x)', '1/(1-x)', 'cos(x)'], limit: ['sin(x)/x', '(x^2-1)/(x-1)', 'abs(x)/x', '(1+x)^(1/x)', '1/x^2'], solve: ['x^2 - 3 = x/2', '3x + 2 = 11', 'cos(x) = x', '2^x = 5', 'x^3 = 4x'] };
+export const Slide = ({ name, v, min, max, step = 0.01, on }: { name: string; v: number; min: number; max: number; step?: number; on: (v: number) => void }) => <div className="sl s3"><i>{name}</i><Range label={name} value={v} min={min} max={max} step={step} onChange={on} /><input className="num" type="number" step="any" aria-label={`${name}, exact`} value={+v.toFixed(4)} onChange={(e) => { const q = +e.target.value; if (e.target.value !== '' && Number.isFinite(q)) on(q); }} /></div>;
+const inf = (v: number | null) => (v === null ? 'no value' : v === Infinity ? '∞' : v === -Infinity ? '−∞' : fmt(v, 6));
+export function CalculusPanel({ bare = false }: { bare?: boolean }) {
+  const s = useStore(), track = useProgress((p) => p.track), F = useMemo(() => safe(() => f1(s.f)), [s.f]), first = useRef(true), lo = s.win.cx - 6.6 * s.win.s, hi = s.win.cx + 6.6 * s.win.s, st = s.win.s / 100;
+  useEffect(() => { if (first.current) { first.current = false; return; } if (bare) return; const t = setTimeout(() => { if (s.ctab === 'solve') track('solve'); else if (F.v) track(s.ctab === 'area' ? 'area' : 'slope'); }, 1500); return () => clearTimeout(t); }, [s.f, s.eq]); // eslint-disable-line
+  const field = s.ctab === 'solve' ? 'eq' : 'f', raw = s[field];
+  return <>{!bare && <div className="tabs five" role="tablist">{TABS.map(([k, n]) => <button key={k} type="button" role="tab" aria-selected={s.ctab === k} onClick={() => s.set({ ctab: k, ...(k === 'limit' && s.ctab !== 'limit' ? { f: 'sin(x)/x', at: 0 } : k === 'series' && s.ctab !== 'series' ? { f: 'sin(x)', c0: 0 } : {}) })}>{n}</button>)}</div>}
+    <div className="sum"><i>{s.ctab === 'solve' ? '' : 'f(x) ='}</i><input aria-label={s.ctab === 'solve' ? 'Equation' : 'f of x'} value={raw} autoComplete="off" autoCapitalize="off" spellCheck={false} onChange={(e) => s.set({ [field]: e.target.value })} /></div>{!bare && <div className="ideas">{IDEAS[s.ctab].map((q) => <button key={q} type="button" onClick={() => s.set({ [field]: q })}><Formula raw={q} /></button>)}</div>}{s.ctab !== 'solve' && F.e && <p className="err">{F.e}</p>}
+    {s.ctab === 'slope' && F.v && <Slope lo={lo} hi={hi} st={st} bare={bare} />}{s.ctab === 'area' && F.v && <Area lo={lo} hi={hi} st={st} />}{s.ctab === 'series' && F.v && <Series lo={lo} hi={hi} st={st} />}{s.ctab === 'limit' && F.v && <Limit />}{s.ctab === 'solve' && <Solve />}<p className="small">Angles are in radians here.</p></>;
+}
+type R = { lo: number; hi: number; st: number };
+function Slope({ lo, hi, st, bare }: R & { bare: boolean }) {
+  const s = useStore(), d = useMemo(() => safe(() => ({ one: differentiate(s.f), all: differentiate(s.f, s.order) })), [s.f, s.order]), F = f1(s.f), y = F(s.x0), m = d.v?.one.f(s.x0) ?? NaN;
+  return <><Slide name="x" v={s.x0} min={lo} max={hi} step={st} on={(x0) => s.set({ x0 })} /><dl className="facts"><div><dt>Height</dt><dd>{Number.isFinite(y) ? fmt(y, 4) : 'none'}</dd></div><div><dt>Slope</dt><dd>{Number.isFinite(m) ? fmt(m, 4) : 'none'}</dd></div><div><dt>Angle</dt><dd>{Number.isFinite(m) ? `${fmt(Math.atan(m) * 180 / Math.PI, 1)}°` : 'none'}</dd></div></dl>
+    {d.v ? <><h3>{s.order === 1 ? 'Derivative' : `Derivative, ${s.order} times`}</h3><div className="pfx"><Formula raw={d.v.all.result} /></div><div className="flags"><label><input type="checkbox" checked={s.showD} onChange={(e) => s.set({ showD: e.target.checked })} /> Show it on the plate</label>{!bare && <span className="stepper">Order <button type="button" aria-label="Lower order" disabled={s.order <= 1} onClick={() => s.set({ order: s.order - 1 })}>−</button><b>{s.order}</b><button type="button" aria-label="Higher order" disabled={s.order >= 5} onClick={() => s.set({ order: s.order + 1 })}>+</button></span>}</div>
+      <h3>Step by step</h3><ol className="rules">{d.v.one.steps.map((q, i) => <li key={i}><b>{q.rule}</b><span className="ft"><Formula raw={q.from} /> <em>has slope</em> <Formula raw={q.to} /></span>{q.note && <p>{q.note}</p>}</li>)}</ol></> : <p className="err">I cannot find a formula for this slope.</p>}</>;
+}
+const RULES: [Rule, string][] = [['left', 'Left'], ['mid', 'Middle'], ['right', 'Right'], ['trap', 'Sloped']];
+function Area({ lo, hi, st }: R) {
+  const s = useStore(), F = useMemo(() => f1(s.f), [s.f]), A = useMemo(() => integral(F, s.a, s.b), [F, s.a, s.b]), sum = riemann(F, s.a, s.b, s.n, s.rule).sum, G = useMemo(() => antiderivative(s.f), [s.f]);
+  return <><Slide name="a" v={s.a} min={lo} max={hi} step={st} on={(a) => s.set({ a })} /><Slide name="b" v={s.b} min={lo} max={hi} step={st} on={(b) => s.set({ b })} /><Slide name="bars" v={s.n} min={1} max={200} step={1} on={(n) => s.set({ n: Math.max(1, Math.min(200, Math.round(n))) })} /><div className="seg">{RULES.map(([k, n]) => <button key={k} type="button" className={s.rule === k ? 'on' : ''} aria-pressed={s.rule === k} onClick={() => s.set({ rule: k })}>{n}</button>)}</div>
+    <dl className="facts"><div><dt>Sum of bars</dt><dd>{fmt(sum, 5)}</dd></div><div><dt>True area</dt><dd>{A.value === null ? 'none' : fmt(A.value, 5)}</dd></div>{A.value !== null && <div><dt>Error</dt><dd>{fmt(sum - A.value, 5)}</dd></div>}</dl>{A.error && <p className="err">{A.error}</p>}
+    <h3>A function with this slope</h3>{G ? <><div className="pfx"><Formula raw={`${G} + C`} /></div>{A.value !== null && <p className="small">F(b) − F(a) gives the same {fmt(A.value, 5)}. Each formula here is checked by differentiating it again.</p>}</> : <p className="small">I do not know a formula for this one, and for some functions, like exp(−x²), nobody can write one with ordinary functions. The area above is still exact to many digits.</p>}</>;
+}
+function Series({ lo, hi, st }: R) {
+  const s = useStore(), c = useMemo(() => safe(() => taylor(s.f, s.c0, s.terms)), [s.f, s.c0, s.terms]);
+  return <><Slide name="degree" v={s.terms} min={0} max={20} step={1} on={(v) => s.set({ terms: Math.max(0, Math.min(20, Math.round(v))) })} /><Slide name="centre" v={s.c0} min={lo} max={hi} step={st} on={(c0) => s.set({ c0 })} />{c.v ? <><h3>Polynomial copy</h3><div className="pfx"><Formula raw={seriesText(c.v, s.c0)} /></div><p className="small">Blue is the real curve, orange is the copy. It matches the height, the slope and every further derivative at the centre.</p></> : <p className="err">There is no such copy at this point. Move the centre.</p>}</>;
+}
+function Limit() {
+  const s = useStore(), F = f1(s.f), L = limit(F, s.at), rows = [1, 2, 3, 4].map((k) => 10 ** -k);
+  return <><Slide name="x →" v={s.at} min={-6} max={6} step={0.5} on={(at) => s.set({ at })} /><dl className="facts"><div><dt>From the left</dt><dd>{inf(L.left)}</dd></div><div><dt>From the right</dt><dd>{inf(L.right)}</dd></div><div><dt>Limit</dt><dd>{L.both === null ? 'none' : inf(L.both)}</dd></div></dl><table className="tab"><thead><tr><th>Distance</th><th>Left</th><th>Right</th></tr></thead><tbody>{rows.map((d) => <tr key={d}><td>{d}</td><td>{fmt(F(s.at - d), 6)}</td><td>{fmt(F(s.at + d), 6)}</td></tr>)}</tbody></table><p className="small">{Number.isFinite(F(s.at)) ? `At the point itself the value is ${fmt(F(s.at), 5)}.` : 'At the point itself there is no value: a hole. The limit asks where the curve is heading.'} Worked out by getting closer and closer, so treat it as strong evidence, not proof.</p></>;
+}
+function Solve() {
+  const s = useStore(), r = useMemo(() => safe(() => solve(s.eq)), [s.eq]); if (!r.v) return <p className="err">{r.e}</p>; const q = r.v;
+  return <><dl className="facts roots">{q.every ? <div><dt>Answer</dt><dd>every x</dd></div> : q.roots.length ? q.roots.slice(0, 12).map((x, i) => <div key={i}><dt>x{q.roots.length > 1 ? ` ${i + 1}` : ''}</dt><dd>{x.text ? <Formula raw={x.text} /> : fmt(x.x, 8)}</dd></div>) : <div><dt>Answer</dt><dd>no real x</dd></div>}</dl><h3>Working</h3><ol className="steps">{q.steps.map((t, i) => <li key={i}>{/^[A-Z].* /.test(t) && !/^D = /.test(t) ? t : <Formula raw={t} />}</li>)}</ol>{q.note && <p className="small">{q.note} {q.roots.length > 12 ? `${q.roots.length} answers found, the first 12 are shown.` : ''}</p>}<p className="small">The two wires are the two sides. They cross where the equation is true.</p></>;
+}

@@ -1,72 +1,61 @@
-import { useEffect, useState } from 'react';
-import Sidebar from './components/Sidebar';
-import ThemeToggle from './components/ThemeToggle';
-import BasicCalculator from './components/BasicCalculator';
-import ScientificCalculator from './components/ScientificCalculator';
-import GraphingCalculator from './components/GraphingCalculator';
-import { useLocalStorage } from './hooks/useLocalStorage';
-import { ThemeContext } from './context/ThemeContext';
-import { CalculatorMode, HistoryEntry } from './types';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { Stage } from './gl/stage';
+import { canRender } from './gl/can';
+import { useStore, type Mode } from './store';
+import { level, useProgress } from './game/progress';
+import { play, setSound } from './game/sound';
+import { formatNumber } from './math/calculator';
+import { Btn, Icon, fmt, usePhone } from './ui/bits';
+import { CalcPanel } from './ui/Calc';
+import { GraphPanel } from './ui/Graph';
+import { CalculusPanel } from './ui/Calculus';
+import { LathePanel } from './ui/Lathe';
+import { Learn } from './ui/Learn';
+import { Play, type Game, type Live } from './ui/Play';
+import { Progress, Ring, Settings, Toasts } from './ui/Me';
+import { safe, useScene } from './ui/plate';
+import { Flat, FlatPart } from './ui/Flat';
+import { f1 } from './math/calculus';
 
-const MODE_TITLES: Record<CalculatorMode, string> = {
-  basic: 'Basic Calculator',
-  scientific: 'Scientific Calculator',
-  graphing: 'Graphing Calculator',
-};
-
+const TABS: [Mode, string, string][] = [['calc', 'Calculate', 'calc'], ['graph', 'Graph', 'wave'], ['calculus', 'Calculus', 'area'], ['lathe', 'Lathe', 'lathe'], ['learn', 'Learn', 'help'], ['play', 'Play', 'hammer']];
+const route = () => { const m = location.hash.match(/^#(calculus|calc|graph|lathe|learn|play)\b(?:\/([\w-]+))?/); return m ? { mode: m[1] as Mode, id: m[2] ?? null } : null; }, first = route();
+const STATION = { calc: 'calc', graph: 'plate', calculus: 'plate', lathe: 'lathe', learn: 'plate', play: 'anvil' } as const;
+interface Hud { q: string; typed: string; heat: number; hits: number; streak: number }
 export default function App() {
-  const [mode, setMode] = useLocalStorage<CalculatorMode>('calc-mode', 'basic');
-  const [theme, setTheme] = useLocalStorage<'dark' | 'light'>('calc-theme', 'dark');
-  const [history, setHistory] = useLocalStorage<HistoryEntry[]>('calc-history', []);
-
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-  }, [theme]);
-
-  const addHistoryEntry = (entry: HistoryEntry) => {
-    setHistory((prev) => [entry, ...prev].slice(0, 100));
-  };
-  const clearHistory = () => setHistory([]);
-
-  return (
-    <ThemeContext.Provider value={theme}>
-      <div className="min-h-screen w-full bg-panel-950 text-slate-100 relative overflow-x-hidden">
-        {/* Ambient background glow — purely decorative, sits behind the glass panels */}
-        <div className="pointer-events-none fixed inset-0 overflow-hidden">
-          <div className="absolute -top-32 -left-24 w-96 h-96 bg-phosphor/10 blur-[120px] rounded-full" />
-          <div className="absolute -bottom-32 -right-24 w-96 h-96 bg-violet-signal/10 blur-[120px] rounded-full" />
-        </div>
-
-        <div className="relative max-w-6xl mx-auto px-4 py-6 sm:py-10">
-          <header className="flex items-center justify-between mb-6">
-            <div>
-              <h1 className="font-display text-xl sm:text-2xl font-semibold tracking-tight">
-                🧮 MathForge
-              </h1>
-              <p className="text-xs text-slate-500 font-mono mt-0.5">{MODE_TITLES[mode]}</p>
-            </div>
-            <ThemeToggle theme={theme} onToggle={() => setTheme(theme === 'dark' ? 'light' : 'dark')} />
-          </header>
-
-          <div className="flex flex-col sm:flex-row gap-4">
-            <Sidebar mode={mode} onChange={setMode} />
-
-            <main className="flex-1 min-w-0">
-              {mode === 'basic' && (
-                <BasicCalculator history={history} addHistoryEntry={addHistoryEntry} clearHistory={clearHistory} />
-              )}
-              {mode === 'scientific' && (
-                <ScientificCalculator history={history} addHistoryEntry={addHistoryEntry} clearHistory={clearHistory} />
-              )}
-              {mode === 'graphing' && <GraphingCalculator theme={theme} />}
-            </main>
-          </div>
-
-          <footer className="mt-8 text-center text-[11px] text-slate-600 font-mono">
-            A <span className="font-bold text-phosphor drop-shadow-[0_0_6px_rgba(12, 194, 222, 0.75)]">RAJDIP DHAR</span> PROJECT
-          </footer>
-        </div>
-      </div>
-    </ThemeContext.Provider>
-  );
+  const box = useRef<HTMLDivElement>(null), panel = useRef<HTMLElement>(null), [stage, setStage] = useState<Stage | null>(null), [fail, setFail] = useState(''), [ready, setReady] = useState(false), [gen, setGen] = useState(0), [dlg, setDlg] = useState<'me' | 'set' | null>(null), [tall, setTall] = useState(true);
+  const s = useStore(), { mode, win } = s, phone = usePhone(), [lesson, setLesson] = useState<string | null>(first?.mode === 'learn' ? first.id : null), [game, setGame] = useState<Game | null>(first?.mode === 'play' ? first.id as Game : null), [bench, setBench] = useState<Mode | null>(null), [live, setLive] = useState<Live | null>(null), [hud, setHud] = useState<Hud | null>(null), [hover, setHover] = useState<{ x: number; y: number; u: number; v: number } | null>(null), hints = useProgress((p) => p.d.hints), xp = useProgress((p) => p.d.xp);
+  const at = bench ?? mode, view = { ...s, mode: at }, scene = useScene(view, live), layer = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (first) useStore.getState().set({ mode: first.mode }); setSound(useStore.getState().settings.sound); }, []);
+  const press = useCallback((id: string) => { const S = useStore.getState(), was = S.final; S.key(id); play(id === 'eq' ? 'eq' : 'key'); if (id === 'eq' && !was && useStore.getState().final) useProgress.getState().track('sum'); }, []), pressR = useRef(press); pressR.current = press;
+  useEffect(() => { let dead = false, st: Stage | null = null; setReady(false); if (!canRender()) { setFail('This browser cannot draw 3D (WebGL 2 is off or missing). Every tool still works here with flat drawings.'); setReady(true); return; }
+    void Promise.all([import('./gl/stage'), document.fonts.load('700 40px "Big Shoulders Variable"').catch(() => null)]).then(([m]) => { if (dead || !box.current) return; try { st = new m.Stage(box.current, useStore.getState().settings.quality); } catch { setFail('The 3D workshop could not start on this device. Every tool still works here with flat drawings.'); setReady(true); return; } st.onKey = (k) => pressR.current(k); st.onWin = (w) => useStore.getState().set({ win: w }); st.onHover = setHover; st.e.onTick((dt) => useStore.getState().tick(dt)); (window as unknown as { forge: unknown }).forge = { stage: st, store: useStore, progress: useProgress }; setStage(st); setTimeout(() => setReady(true), 350); }); return () => { dead = true; setStage(null); st?.dispose(); }; }, [gen]);
+  /* carry the state over to the machines */
+  const placed = useRef<Stage | null>(null); useEffect(() => { if (!stage) return; stage.go(live?.kind === 'hammer' ? 'anvil' : STATION[at], placed.current !== stage); const t = setTimeout(() => { placed.current = stage; }, 400); return () => clearTimeout(t); }, [stage, at, live?.kind]);
+  useEffect(() => { stage?.setFar(phone && at === 'lathe' ? 0.92 : 1); }, [stage, phone, at]);
+  useEffect(() => { if (!stage) return; stage.machine.finish(s.settings.finish); }, [stage, s.settings.finish]); useEffect(() => { stage?.machine.unit(s.unit); }, [stage, s.unit]);
+  useEffect(() => { stage?.machine.show(s.final ? s.shown : s.expr, s.answer || (s.final ? '' : ''), s.final, [s.unit.toUpperCase(), s.mem ? 'M' : ''].filter(Boolean).join('  ')); }, [stage, s.expr, s.shown, s.answer, s.final, s.unit, s.mem]);
+  useEffect(() => { if (!stage) return; const p = stage.plate; p.setWin(win); p.setCurves(scene.curves); p.setPins(scene.pins); p.setBars(scene.bars); p.setTangent(scene.tan); }, [stage, scene, win]);
+  const main = scene.main, spot = hover && main && at === 'graph' ? { x: hover.x, y: main(hover.x) } : null; useEffect(() => { stage?.plate.setBead(spot && Number.isFinite(spot.y) ? spot : null); });
+  const lf = safe(() => f1(s.lf)).v, sig = `${s.la},${s.lb},${s.bore},${s.metal},${s.discs}`, cutKey = useRef(''); useEffect(() => { if (!stage || at !== 'lathe' || !lf || s.lb <= s.la) return; const fresh = cutKey.current !== s.lf && !live, t = setTimeout(() => { cutKey.current = s.lf; stage.lathe.set({ f: lf, a: s.la, b: s.lb, bore: s.bore, metal: s.metal, discs: s.discs }, fresh && !s.discs); if (fresh) play('cut'); }, fresh ? 260 : 0); return () => clearTimeout(t); }, [stage, at, s.lf, sig]); // eslint-disable-line
+  useEffect(() => { if (stage) stage.lathe.onDone = () => { if (useStore.getState().mode === 'lathe') useProgress.getState().track('cut'); }; }, [stage]); useEffect(() => { stage?.lathe.section(s.section); }, [stage, s.section, s.discs]);
+  useEffect(() => { if (!stage || !panel.current) return; const f = () => { const r = panel.current!.getBoundingClientRect(); stage.e.setInset(phone ? { b: innerHeight - r.top, t: 56 } : { l: r.right, t: 66, b: 14 }); }; f(); const o = new ResizeObserver(f); o.observe(panel.current); addEventListener('resize', f); panel.current.addEventListener('transitionend', f); return () => { o.disconnect(); removeEventListener('resize', f); }; }, [stage, phone]);
+  /* labels follow their pins */
+  useEffect(() => stage?.e.onTick(() => { const el = layer.current; if (!el) return; for (const c of el.children as HTMLCollectionOf<HTMLElement>) { const q = stage.screen(+c.dataset.u!, +c.dataset.v!); c.style.transform = `translate(${q.x.toFixed(1)}px,${q.y.toFixed(1)}px)`; } }), [stage]);
+  const go = useCallback((m: Mode) => { setLesson(null); setGame(null); useStore.getState().set({ mode: m }); setTall(m !== 'calc'); panel.current?.querySelector('.scroll')?.scrollTo(0, 0); }, []); useEffect(() => { if (phone && mode === 'calc' && (first?.mode ?? 'calc') === 'calc') setTall(false); }, [phone]); // eslint-disable-line
+  useEffect(() => { const id = mode === 'learn' ? lesson : mode === 'play' ? game : null, h = mode === 'calc' ? '' : `#${mode}${id ? `/${id}` : ''}`; if (location.hash !== h) history.replaceState(null, '', h || location.pathname + location.search); }, [mode, lesson, game]);
+  useEffect(() => { const f = () => { if (location.hash.startsWith('#g=')) location.reload(); const r = route(); if (r) { useStore.getState().set({ mode: r.mode }); setLesson(r.mode === 'learn' ? r.id : null); setGame(r.mode === 'play' ? r.id as Game : null); } }; addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []);
+  useEffect(() => { const k = (e: KeyboardEvent) => { if (document.querySelector('.dialog')) return; if (e.altKey && '123456'.includes(e.key)) { e.preventDefault(); return go(TABS[+e.key - 1][0]); } const el = e.target as HTMLElement, typing = /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName); if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (at === 'calc') { const K = e.key, id = /^[0-9.+\-*/]$/.test(K) ? K : ({ Enter: 'eq', '=': 'eq', Backspace: 'back', Escape: 'ac', '(': 'open', ')': 'close', '^': 'pow', '%': 'pct', '!': 'fact' } as Record<string, string>)[K]; if (id && !(K === 'Enter' && el.tagName === 'BUTTON')) { e.preventDefault(); stage?.machine.press(id); press(id); } return; }
+      if (!stage) return; if (e.key === 'Home') { stage.view(); useStore.getState().set({ win: { cx: 0, cy: 0, s: 1 } }); return; } if (STATION[at] === 'plate' && at !== 'learn') { const w = useStore.getState().win, d = w.s * 0.6, m: Record<string, [number, number]> = { ArrowLeft: [-d, 0], ArrowRight: [d, 0], ArrowUp: [0, d], ArrowDown: [0, -d] }; if (m[e.key]) { e.preventDefault(); useStore.getState().set({ win: { ...w, cx: w.cx + m[e.key][0], cy: w.cy + m[e.key][1] } }); } if ('+='.includes(e.key)) stage.zoom(0.8); if ('-_'.includes(e.key)) stage.zoom(1.25); } else if (e.key.startsWith('Arrow')) { e.preventDefault(); const c = stage.e, p = c.camera.position.clone().sub(c.controls.target), r = p.length(), th = Math.max(-1.1, Math.min(1.1, Math.atan2(p.x, p.z) + (e.key === 'ArrowLeft' ? -0.15 : e.key === 'ArrowRight' ? 0.15 : 0))), el2 = Math.max(0.02, Math.min(1.3, Math.asin(p.y / r) + (e.key === 'ArrowUp' ? 0.1 : e.key === 'ArrowDown' ? -0.1 : 0))); p.set(Math.sin(th) * Math.cos(el2), Math.sin(el2), Math.cos(th) * Math.cos(el2)).multiplyScalar(r); c.fly(p.add(c.controls.target), c.controls.target.clone(), 0.3); } }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, [stage, at, press, go]);
+  const hello = !hints.includes('hi') && !first && mode === 'calc', bye = () => useProgress.getState().mark((d) => ({ ...d, hints: [...d.hints, 'hi'] })), lv = level(xp), plateOn = STATION[at] === 'plate' && live?.kind !== 'hammer' && !(at === 'learn'), W = 6.7, H = 4.3, show = (u: number, v: number) => Math.abs(u) < W && Math.abs(v) < H;
+  /* labels never cover each other: crossings first, then tops, then zeros. The rivets themselves always stay */
+  const labelled = [...scene.pins].sort((a, b) => 'dot cross top bottom zero'.indexOf(a.kind) - 'dot cross top bottom zero'.indexOf(b.kind)).filter((p, i, l) => !l.slice(0, i).some((q) => Math.abs(p.x - q.x) < (phone ? 3.1 : 1.55) * win.s && Math.abs(p.y - q.y) < (phone ? 0.95 : 0.5) * win.s && (q.kind === 'bottom') === (p.kind === 'bottom')));
+  return <div className={`app ${phone ? 'phone' : ''} ${tall ? 'tall' : 'short'} at-${at} ${stage && !fail ? '' : 'flat'}`}><div className="stage" ref={box} role="img" aria-label="3D workshop. Every control is also in the panel." tabIndex={0} />
+    {fail && <><p className="fail" role="alert">{fail}</p><Flat scene={scene} win={win} on={plateOn} />{at === 'lathe' && <FlatPart f={lf ?? undefined} a={s.la} b={s.lb} bore={s.bore} discs={s.discs} />}</>}{!ready && <div className="wait"><div className="wm">MathForge</div><i /></div>}
+    <header className="top"><button type="button" className="wm" onClick={() => go('calc')} aria-label="MathForge, go to the calculator">MathForge</button><nav aria-label="Main">{TABS.map(([m, n, i]) => <button key={m} type="button" aria-current={mode === m ? 'page' : undefined} onClick={() => go(m)}><Icon n={i} s={20} /><span>{n}</span></button>)}</nav><div className="tr"><Btn i="sliders" label="Settings and help" onClick={() => setDlg('set')} /><button type="button" className="mebtn" onClick={() => setDlg('me')} aria-label={`Your progress: ${lv.name}`}><Ring size={36} /><span>{lv.name}</span></button></div></header>
+    <aside className="panel" ref={panel} aria-label={TABS.find((t) => t[0] === mode)![1]}>{phone && <button type="button" className="grab" aria-expanded={tall} aria-label={tall ? 'Lower the panel' : 'Raise the panel'} onClick={() => setTall(!tall)}><i /></button>}<div className="scroll">{hello && <div className="hello"><h1>Forge your maths.</h1><p>Press the keys of the machine, or type. Then follow the light along the bench: graphs in glowing wire, areas in hot metal, formulas turned on a lathe.</p><div><button type="button" className="cta" onClick={() => { bye(); go('play'); setGame('hammer'); }}>Swing the hammer</button><button type="button" className="ghostb" onClick={bye}>Just calculate</button></div></div>}
+      {mode === 'calc' ? <CalcPanel press={(k) => { stage?.machine.press(k); press(k); }} /> : mode === 'graph' ? <GraphPanel stage={stage} /> : mode === 'calculus' ? <CalculusPanel /> : mode === 'lathe' ? <LathePanel stage={stage} /> : mode === 'learn' ? <Learn open={lesson} setOpen={setLesson} stage={stage} setBench={setBench} /> : <Play stage={stage} game={game} setGame={setGame} setBench={setBench} setLive={setLive} hud={setHud} />}</div></aside>
+    {stage && plateOn && <><div className="pins" ref={layer}>{labelled.map((p, i) => { const u = (p.x - win.cx) / win.s, v = (p.y - win.cy) / win.s; return show(u, v) ? <span key={i} data-u={u} data-v={v} className={p.kind === 'bottom' ? 'dn' : ''}><b>{p.label}</b></span> : null; })}{spot && show((spot.x - win.cx) / win.s, (spot.y - win.cy) / win.s) && <span data-u={(spot.x - win.cx) / win.s} data-v={(spot.y - win.cy) / win.s} className="hot"><b>({fmt(spot.x, 2)}, {fmt(spot.y, 3)})</b></span>}</div>{!live?.pour && <div className="zoom"><Btn i="plus" label="Zoom in" onClick={() => stage.zoom(0.7)} /><Btn i="minus" label="Zoom out" onClick={() => stage.zoom(1 / 0.7)} /><Btn i="home" label="Back to the middle" onClick={() => { s.set({ win: { cx: 0, cy: 0, s: 1 } }); stage.view(); }} /></div>}</>}
+    {hud && <div className="hud" aria-live="polite"><div className="qq">{hud.q}{hud.q.includes('?') ? '' : ' ='} <b>{hud.typed.replace('-', '−') || '…'}</b></div><div className="heat" role="meter" aria-label="Heat" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(hud.heat * 100)}><i style={{ width: `${Math.max(0, hud.heat) * 100}%` }} /></div><span>{hud.hits} blows{hud.streak > 2 ? `, ${hud.streak} in a row` : ''}</span></div>}
+    {s.mem !== 0 && at === 'calc' && <p className="say">Memory {formatNumber(s.mem)}</p>}{dlg === 'me' && <Progress onClose={() => setDlg(null)} />}{dlg === 'set' && <Settings onClose={() => setDlg(null)} onQuality={() => setGen((g) => g + 1)} />}<Toasts /></div>;
 }
