@@ -1,12 +1,10 @@
 <div align="center">
 
-<img src="assets/banner.svg" alt="MathForge — Basic, Scientific, Graphing and Calculus in one calculator" width="100%"/>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/hero-still.webp"><img src="docs/art/hero.webp" width="100%" alt="MathForge: the name as red-hot iron on a forge wall. A hammer strikes a glowing bar on the anvil and sparks fly"></picture>
 
-<br/>
+### Type an equation. Watch it come alive.
 
-<a href="https://github.com/RajdipDhar2007/MathForge">
-  <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=22&duration=2800&pause=900&color=22D3EE&center=true&vCenter=true&width=700&lines=Type+an+equation.+Watch+it+come+alive.;Symbolic+derivatives+of+any+order.;Implicit+graphs+via+marching+squares.;Sliders+appear+for+every+parameter.;Zero+charting+libraries.+Pure+Canvas." alt="Typing animation" />
-</a>
+Symbolic derivatives of any order &nbsp;·&nbsp; Implicit graphs via marching squares<br>A slider for every parameter &nbsp;·&nbsp; Zero charting libraries, pure Canvas
 
 <br/>
 
@@ -21,18 +19,18 @@
 
 </div>
 
-<br/>
+<a name="-see-it-in-action"></a>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/title-see-still.webp"><img src="docs/art/title-see.webp" width="100%" alt="See it work: See it in action"></picture>
 
-## 🎬 See it in action
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/show-still.webp"><img src="docs/art/show.webp" width="100%" alt="A laptop on the forge bench plays real MathForge screens, basic, scientific, graphing and calculus, between glowing iron pi, sigma, root and infinity signs"></picture>
 
 <div align="center">
   <img src="assets/graph-demo.svg" alt="Animated MathForge graph: sine, cosine with a parameter slider, and a circle being plotted" width="85%"/>
   <br/><sub><i>Sine, a slider-driven cosine, and the implicit circle <code>x² + y² = 25</code> — all plotted live on a raw HTML5 Canvas.</i></sub>
 </div>
 
-<br/>
-
-## 📸 Screenshots
+<a name="-screenshots"></a>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/title-tour-still.webp"><img src="docs/art/title-tour.webp" width="100%" alt="Screenshots"></picture>
 
 <div align="center">
   <img src="assets/screenshots/graphing-dark.png" alt="Graphing mode in dark theme with four equations, a parameter slider and an implicit circle" width="92%"/>
@@ -52,9 +50,8 @@
 </tr>
 </table>
 
-<br/>
-
-## ✨ Why MathForge?
+<a name="-why-mathforge"></a>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/title-modes-still.webp"><img src="docs/art/title-modes.webp" width="100%" alt="Four modes: Why MathForge"></picture>
 
 <table>
 <tr>
@@ -87,9 +84,8 @@ Symbolic derivatives, numeric definite integrals, term-by-term indefinite integr
 
 </div>
 
-<br/>
-
-## 🧠 The cool engineering bits
+<a name="-the-cool-engineering-bits"></a>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/title-inside-still.webp"><img src="docs/art/title-inside.webp" width="100%" alt="Inside the forge: The cool engineering bits"></picture>
 
 <details open>
 <summary><b>📐 A from-scratch graphing engine (no chart library)</b></summary>
@@ -140,9 +136,8 @@ All calculus runs in radians; `log` is base-10 everywhere (rewritten to `ln(x)/l
 
 </details>
 
-<br/>
-
-## 🚀 Quick start
+<a name="-quick-start"></a>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/title-start-still.webp"><img src="docs/art/title-start.webp" width="100%" alt="Quick start"></picture>
 
 > Requires **Node.js 18+**
 
@@ -160,9 +155,8 @@ npm run dev        # → http://localhost:5173
 | `npm run preview` | preview the production build |
 | `npm run lint` | run ESLint |
 
-<br/>
-
-## 🗂️ Project map
+<a name="️-project-map"></a>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/title-map-still.webp"><img src="docs/art/title-map.webp" width="100%" alt="Project map"></picture>
 
 ```text
 src/
@@ -173,9 +167,8 @@ src/
 └── types/
 ```
 
-<br/>
-
-## 🤝 Contributing
+<a name="-contributing"></a>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/title-join-still.webp"><img src="docs/art/title-join.webp" width="100%" alt="Lend a hand: Contributing"></picture>
 
 Ideas, bugs and PRs are all welcome.
 
@@ -207,14 +200,14 @@ Released under the **MIT License** — see [`LICENSE`](./LICENSE).
 
 <br/>
 
----
-
 <div align="center">
 
-<img src="assets/footer.svg" alt="Designed, engineered, shipped by RAJDIP DHAR" width="100%"/>
+<a href="https://github.com/RajdipDhar2007/MathForge/stargazers"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/foot-still.webp"><img src="docs/art/foot.webp" width="100%" alt="Strike a star: white-hot iron letters and a star lying in burning coals"></picture></a>
 
 <br/>
 
 **A [RAJDIP DHAR](https://github.com/RajdipDhar2007) PROJECT** &nbsp;·&nbsp; If MathForge helped you, a ⭐ on the repo is the best thank-you.
+
+<sub>The films on this page are 3D scenes built and path traced in Blender for this README. The screens in them play the app's real screenshots. Models and textures from <a href="https://polyhaven.com">Poly Haven</a> (CC0).</sub>
 
 </div>
