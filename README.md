@@ -4,7 +4,7 @@
 
 ### Maths you can hold: a calculator, a graph plate, a calculus bench and a lathe, in a working forge.
 
-<a href="https://rajdipdhar2007.github.io/MathForge/"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/button-still.webp"><img src="docs/art/button.webp" width="541" alt="Open MathForge. Free, opens in your browser"></picture></a>
+<a href="https://rajdipdhar2007.github.io/MathForge/"><img src="docs/art/open.svg" width="330" alt="Open MathForge. Free, opens in your browser"></a>
 
 No account, works offline after the first visit
 
