@@ -1,0 +1,33 @@
+import { useMemo } from 'react';
+import { inequality, roots, show, system, type Span } from '../math/algebra';
+import { f1, polynomial, solve } from '../math/calculus';
+import { formatComplex } from '../math/calculator';
+import { exact } from '../math/exact';
+import { normalizeExpression } from '../math/graph';
+import { useKept } from '../store';
+import type { Item, Mark } from './plot';
+import { Paper } from './Paper';
+import { Formula, Mat, Tex, Try, attempt, say } from './bits';
+
+const TRY = ['x^2 - 5x + 6 = 0', '2x + 3y = 8\nx - y = -1', 'x^2 - 4 > 0', 'x^4 = 1', 'cos(x) = x', 'a + b + c = 6\n2a - b + c = 3\na + 2b - c = 2', '1/x < 2', '3(x - 2) = 2x + 5'];
+const span = (s: Span) => (s.from === s.to ? `x = ${say(s.from, 7)}` : s.from === -Infinity ? `x ${s.b ? '<=' : '<'} ${s.to}` : s.to === Infinity ? `x ${s.a ? '>=' : '>'} ${s.from}` : `${+s.from.toPrecision(7)} ${s.a ? '<=' : '<'} x ${s.b ? '<=' : '<'} ${+s.to.toPrecision(7)}`);
+const kindOf = (t: string) => { const l = t.split(/\n|;/).filter((s) => s.trim()); return l.length > 1 || /[a-wyz]/i.test((l[0] ?? '').replace(/sqrt|cbrt|a?(sin|cos|tan)h?|ln|log|exp|abs|pi|\be\b|root|e\^/gi, '')) ? 'system' : /[<>≤≥]/.test(t) ? 'where' : 'one'; };
+export function Solve() {
+  const [t, setT] = useKept('solve', TRY[0]), kind = kindOf(t), src = t.trim();
+  const res = useMemo(() => attempt(() => {
+    if (!src) return null; if (kind === 'system') return { kind: 'system' as const, s: system(src.split(/\n|;/)) }; if (kind === 'where') return { kind: 'where' as const, w: inequality(src) };
+    const s = solve(src), n = normalizeExpression(src), [l, r = '0'] = n.split('='), L = f1(l), R = f1(r), p = polynomial((x) => L(x) - R(x)), all = p && p.length > 2 ? roots([...p].reverse()) : null; return { kind: 'one' as const, s, all, L, R };
+  }), [src, kind]);
+  const v = res.v, real = v?.kind === 'one' ? (v.all ? [...new Set(v.all.filter((z) => !z[1]).map((z) => z[0]))] : v.s.roots.map((r) => r.x)) : [];
+  const pic = useMemo(() => {
+    const items: Item[] = [], marks: Mark[] = []; let fit: [number, number] = [-6, 6]; if (v?.kind === 'one') { items.push({ id: 'l', kind: 'y', f: v.L, color: 'var(--c0)' }, { id: 'r', kind: 'y', f: v.R, color: 'var(--c1)' }); const q = v.all ? v.all.filter((z) => !z[1]).map((z) => z[0]) : v.s.roots.map((r) => r.x); q.slice(0, 30).forEach((x) => marks.push({ x, y: v.L(x), label: `x = ${say(x, 5)}`, strong: q.length < 7 })); if (q.length && q.length < 12) { const a = Math.min(...q), b = Math.max(...q), m = Math.max(1.5, (b - a) * 0.7); fit = [a - m, b + m]; } }
+    if (v?.kind === 'where') { const m = normalizeExpression(src).split(/<=|>=|<|>/), L = f1(m[0]), R = f1(m[1]), e = v.w.spans.flatMap((s) => [s.from, s.to]).filter(Number.isFinite), a = e.length ? Math.min(...e) : -3, b = e.length ? Math.max(...e) : 3, k = Math.max(2, (b - a) * 0.6); fit = [a - k, b + k]; items.push({ id: 'l', kind: 'y', f: L, color: 'var(--c0)' }, { id: 'r', kind: 'y', f: R, color: 'var(--c1)' }); v.w.spans.forEach((s, i) => items.push({ id: `s${i}`, kind: 'path', at: (q) => [q, 0], a: Math.max(s.from, a - 40 * k), b: Math.min(s.to, b + 40 * k), color: 'var(--c2)' })); e.forEach((x) => marks.push({ x, y: 0, label: say(x, 5) })); }
+    if (v?.kind === 'system' && v.s.vars.length === 2) { const [x, y] = v.s.x; v.s.start.forEach(([a, b, c], i) => items.push(Math.abs(b) > 1e-12 ? { id: `e${i}`, kind: 'y', f: (q) => (c - a * q) / b, color: `var(--c${i % 6})` } : { id: `e${i}`, kind: 'x', f: () => c / a, color: `var(--c${i % 6})` })); if (v.s.kind === 'one') { marks.push({ x, y, label: `(${say(x, 5)}, ${say(y, 5)})`, strong: true }); fit = [x - 5, x + 5]; } } return { items, marks, fit };
+  }, [v, src]);
+  const root = (x: number) => { const e = exact(x); return e ? <><Tex raw={`x = ${e}`} /><small>{say(x, 10)}</small></> : <Tex raw={`x = ${+x.toPrecision(12)}`} />; };
+  return <div className="split wide"><section className="side"><header><h2>Solve</h2></header><Formula label="An equation, a system or an inequality" lines={Math.max(2, src.split('\n').length)} value={t} onChange={setT} hint={'x^2 = 5'} error={src ? res.e : null} /><Try of={TRY} onPick={setT} />
+    <div className="answer" aria-live="polite">{v?.kind === 'one' && <><h3>{v.s.every ? 'True for every x' : v.all ? `${v.all.length} answer${v.all.length > 1 ? 's' : ''}${v.all.some((z) => z[1]) ? `, ${real.length ? `${v.all.filter((z) => !z[1]).length} real` : 'none of them real'}` : ''}` : v.s.roots.length ? `${v.s.roots.length} answer${v.s.roots.length > 1 ? 's' : ''}` : 'No answer found'}</h3><ul className="roots">{(v.all ?? v.s.roots.map((r) => [r.x, 0] as [number, number])).slice(0, 40).map((z, i) => <li key={i}>{z[1] ? <Tex raw={`x = ${formatComplex(+z[0].toPrecision(8), +z[1].toPrecision(8)).replace(/−/g, '-').replace(/,/g, '')}`} /> : root(z[0])}</li>)}</ul>{v.s.note && !v.all && <p className="fine">{v.s.note}</p>}<h3>How</h3><ol className="steps">{v.s.steps.map((s, i) => <li key={i}>{/[A-Z][a-z]+ |sign|[a-z]{4,} [a-z]/.test(s) || s.includes(',') || s.includes('±') ? s.replace(/\*/g, '·').replace(/sqrt/g, '√').replace(/-/g, '−').replace(/\^2/g, '²') : <Tex raw={s} />}</li>)}</ol>{v.all && v.all.some((z) => z[1]) && v.all.length > 2 && <p className="fine">Complex answers were found with the Durand-Kerner method.</p>}</>}
+      {v?.kind === 'where' && <><h3>{v.w.all ? 'True for every x' : v.w.spans.length ? 'True when' : 'Never true'}</h3><ul className="roots">{!v.w.all && v.w.spans.slice(0, 24).map((s, i) => <li key={i}><Tex raw={span(s)} /></li>)}</ul><p className="fine">Searched from −100 to 100. The green stretch on the graph is the answer.</p></>}
+      {v?.kind === 'system' && <><h3>{v.s.kind === 'one' ? 'One answer' : v.s.kind === 'none' ? 'No answer: the equations contradict each other' : 'Endless answers. Choose the free letters, the rest follow'}</h3><ul className="roots">{v.s.kind === 'one' ? v.s.vars.map((k, i) => <li key={k}><Tex raw={`${k} = ${show(v.s.x[i])}`} /></li>) : v.s.text?.map((s) => <li key={s}><Tex raw={s} /></li>)}</ul><h3>How: clear one column at a time</h3><ol className="mats"><li><p>Write the numbers in a grid, one row for each equation. Columns: {v.s.vars.join(', ')}.</p><Mat m={v.s.start} show={show} bar={v.s.vars.length} /></li>{v.s.steps.map((s, i) => <li key={i}><p>{s.op}</p><Mat m={s.m} show={show} bar={v.s.vars.length} /></li>)}</ol></>}</div></section>
+    {pic.items.length > 0 ? <Paper items={pic.items} marks={pic.marks} fit={pic.fit} fitKey={src} label="The two sides of the equation" /> : <div className="paper none"><p>{v?.kind === 'system' ? 'Two unknowns are drawn as lines. With more, follow the grids on the left.' : 'The graph of your equation appears here.'}</p></div>}</div>;
+}

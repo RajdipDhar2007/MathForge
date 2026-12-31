@@ -1,53 +1,38 @@
 import { create } from 'zustand';
-import { evaluateExpression, formatNumber, type AngleUnit } from './math/calculator';
-import { parseGraphExpression } from './math/graph';
-import type { Rule } from './math/calculus';
-import type { ParsedGraph } from './types';
-import type { Metal } from './gl/metals';
-import type { Finish } from './gl/finishes';
-import type { QualityName } from './gl/engine';
+import { evaluateExpression, math, type Answer, type AngleUnit } from './math/calculator';
+import { LIB } from './math/compile';
 
-export type Mode = 'calc' | 'graph' | 'calculus' | 'lathe' | 'learn' | 'play';
-export type CTab = 'slope' | 'area' | 'series' | 'limit' | 'solve';
-export interface Entry { id: string; raw: string; on: boolean; color: number; t0: number; t1: number }
-export interface Dial { v: number; min: number; max: number; play?: boolean }
-export interface Settings { quality: QualityName | 'auto'; sound: boolean; finish: Finish }
-export const COLORS = ['#ff7a1e', '#3fa9ff', '#4fe0a0', '#ffd23d', '#ff4f7b', '#b98cff', '#f3f6ff', '#9be23a'];
-export interface S {
-  mode: Mode; expr: string; caret: number; shown: string; answer: string; final: boolean; ans: number; unit: AngleUnit; mem: number; hist: { e: string; a: string; u: AngleUnit }[];
-  entries: Entry[]; vars: Record<string, Dial>; win: { cx: number; cy: number; s: number }; pins: boolean; ctab: CTab; f: string; x0: number; order: number; showD: boolean; a: number; b: number; n: number; rule: Rule; c0: number; terms: number; at: number; eq: string;
-  lf: string; la: number; lb: number; bore: number; metal: Metal; discs: number; section: boolean; settings: Settings;
-  set: (p: Partial<S>) => void; cfg: (p: Partial<Settings>) => void; type: (t: string, back?: number) => void; key: (id: string) => void; equals: () => void; edit: (id: string, p: Partial<Entry>) => void; add: (raw?: string) => void; remove: (id: string) => void; dial: (k: string, p: Partial<Dial>) => void; load: (raws: string[], vars?: Record<string, [number, number, number]>, t?: [number, number], s?: number) => void; tick: (dt: number) => void;
-}
-const cache = new Map<string, ParsedGraph>();
-/** "r = 2cos(3t)" is a distance for every angle: rewrite it as a point that moves. */
-export function read(raw: string): ParsedGraph { let g = cache.get(raw); if (!g) { const m = raw.match(/^\s*r\s*=\s*(.+)$/), polar = m && /\bt\b|θ|\dt\b/.test(m[1]); g = parseGraphExpression(polar ? `((${m[1]})*cos(t), (${m[1]})*sin(t))` : raw); if (/3d|Surface|Field/.test(g.kind) || g.spatialVars.includes('z')) g = { kind: 'error', spatialVars: [], freeVars: [], error: 'This plate is flat: use x and y. For 3D shapes, try Loci.' }; else if (g.kind === 'explicit2d' && g.plane !== 'xy') g = { kind: 'error', spatialVars: [], freeVars: [], error: 'Use x and y here' }; if (cache.size > 300) cache.clear(); cache.set(raw, g); } return g; }
-export const freeOf = (e: Entry[]) => { const set = new Set<string>(), own = new Set<string>(); for (const q of e) { const g = read(q.raw); g.freeVars.forEach((f) => set.add(f)); if (g.paramName) own.add(g.paramName); } return [...set].filter((f) => !own.has(f)); };
-/** Dial values, plus letters given in a line of their own such as a = 3. */
-export const numbers = (s: Pick<S, 'entries' | 'vars'>) => { const o: Record<string, number> = {}; for (const k in s.vars) o[k] = s.vars[k].v; for (const e of s.entries) { const g = parseGraphExpression(e.raw, o); if (g.kind === 'parameter') o[g.paramName!] = g.paramValue!; } return o; };
-const grow = (entries: Entry[], vars: Record<string, Dial>) => { let v = vars; for (const f of freeOf(entries)) if (!v[f]) v = { ...v, [f]: { v: 1, min: -5, max: 5 } }; return v; };
-const KEY = 'mathforge.v2', persisted = ['mode', 'expr', 'ans', 'unit', 'mem', 'hist', 'entries', 'vars', 'win', 'pins', 'ctab', 'f', 'x0', 'order', 'showD', 'a', 'b', 'n', 'rule', 'c0', 'terms', 'at', 'eq', 'lf', 'la', 'lb', 'bore', 'metal', 'discs', 'settings'] as const;
-const id = () => Math.random().toString(36).slice(2, 8);
-const base = { mode: 'calc' as Mode, expr: '', caret: 0, shown: '', answer: '', final: false, ans: 0, unit: 'deg' as AngleUnit, mem: 0, hist: [] as S['hist'], entries: [{ id: 'e0', raw: 'y = a*sin(b*x)', on: true, color: 0, t0: 0, t1: 6.2832 }, { id: 'e1', raw: 'y = x^2/4 - 3', on: true, color: 1, t0: 0, t1: 6.2832 }] as Entry[], vars: { a: { v: 2, min: -5, max: 5 }, b: { v: 1.5, min: -5, max: 5 } } as Record<string, Dial>, win: { cx: 0, cy: 0, s: 1 }, pins: true, ctab: 'slope' as CTab, f: 'x^3/6 - x', x0: 2, order: 1, showD: true, a: -2, b: 3, n: 12, rule: 'mid' as Rule, c0: 0, terms: 5, at: 0, eq: 'x^2 - 3 = x/2', lf: '1.2 + 0.7sin(x)', la: 0, lb: 8, bore: 0, metal: 'brass' as Metal, discs: 0, section: false, settings: { quality: 'auto', sound: true, finish: 'iron' } as Settings };
-function restore(): Partial<S> {
-  let o: Partial<S> = {}; try { o = JSON.parse(localStorage.getItem(KEY) ?? '{}'); } catch { /* start fresh */ } const m = location.hash.match(/^#g=(.+)$/); if (m) try { const q = JSON.parse(decodeURIComponent(m[1])) as { e: string[]; v?: Record<string, [number, number, number]>; w?: number[]; t?: number[][] }; const entries = q.e.slice(0, 12).map((raw, i) => ({ id: id(), raw: String(raw).slice(0, 300), on: true, color: i % 8, t0: +(q.t?.[i]?.[0] ?? 0), t1: +(q.t?.[i]?.[1] ?? 6.2832) })), vars = Object.fromEntries(Object.entries(q.v ?? {}).map(([k, a]) => [k, { v: +a[0], min: +a[1], max: +a[2] }])); o = { ...o, mode: 'graph', entries, vars: grow(entries, vars), win: { cx: +(q.w?.[0] ?? 0), cy: +(q.w?.[1] ?? 0), s: +(q.w?.[2] ?? 1) || 1 } }; } catch { /* a broken link opens the normal page */ } return { ...o, settings: { ...base.settings, ...o.settings } };
-}
-export const share = (s: S) => `${location.origin}${location.pathname}#g=${encodeURIComponent(JSON.stringify({ e: s.entries.map((e) => e.raw), v: Object.fromEntries(freeOf(s.entries).map((k) => [k, [s.vars[k]?.v ?? 1, s.vars[k]?.min ?? -5, s.vars[k]?.max ?? 5]])), w: [s.win.cx, s.win.cy, s.win.s], t: s.entries.map((e) => [e.t0, e.t1]) }))}`;
-const INSERT: Record<string, [string, number?]> = { sin: ['sin()', 1], cos: ['cos()', 1], tan: ['tan()', 1], asin: ['asin()', 1], acos: ['acos()', 1], atan: ['atan()', 1], ln: ['ln()', 1], log: ['log()', 1], abs: ['abs()', 1], exp: ['e^()', 1], p10: ['10^()', 1], sqrt: ['sqrt()', 1], cbrt: ['cbrt()', 1], fact: ['!'], sq: ['^2'], pow: ['^'], open: ['('], close: [')'], pct: ['%'], pi: ['π'], e: ['e'], ans: ['Ans'], inv: ['^(-1)'] };
-const live = (s: S, expr: string) => { const r = evaluateExpression(expr, s.unit, { Ans: s.ans }); return { answer: r.formatted, final: false }; };
+export const MODES = ['calculate', 'graph', 'solve', 'calculus', 'matrix', 'statistics', 'units', 'programmer'] as const;
+export type Mode = (typeof MODES)[number];
+export const NAMES: Record<Mode, string> = { calculate: 'Calculate', graph: 'Graph', solve: 'Solve', calculus: 'Calculus', matrix: 'Matrix', statistics: 'Statistics', units: 'Units', programmer: 'Programmer' };
+export type Z = { re: number; im: number };
+export interface Line { id: string; src: string; out: string; v: number | null; z?: Z; unit: AngleUnit; name?: string }
+export type Theme = 'light' | 'dark' | 'auto';
+interface Saved { mode: Mode; unit: AngleUnit; cplx: boolean; theme: Theme; tape: Line[]; ans: number | Z; mem: number; vars: Record<string, number>; kept: Record<string, unknown>; exact: boolean }
+export interface S extends Saved { line: string; fresh: boolean; bad: string; now: Line | null; set: (p: Partial<Saved>) => void; type: (line: string) => void; equals: () => void; keep: (k: string, v: unknown) => void; store: (name: string, v: number) => void; drop: (name: string) => void; memory: (k: 'add' | 'sub' | 'clear') => void; clear: () => void; remove: (id: string) => void; load: (l: Line) => void }
+const KEY = 'mathforge.v3', id = () => Math.random().toString(36).slice(2, 9);
+const base: Saved = { mode: 'calculate', unit: 'deg', cplx: false, theme: 'auto', tape: [], ans: 0, mem: 0, vars: {}, kept: {}, exact: true };
+const start = (): Saved => { try { const s = { ...base, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') } as Saved; return { ...s, mode: MODES.includes(s.mode) ? s.mode : 'calculate', tape: Array.isArray(s.tape) ? s.tape : [] }; } catch { return base; } };
+const TAKEN = new Set([...Object.keys(LIB), 'pi', 'e', 'i', 'tau', 'phi', 'Ans', 'M', 'sum', 'prod', 'int', 'diff', 'ncr', 'npr', 'gcd', 'lcm', 'rand', 'randint', 'arg', 'conj', 'mod', 'x']);
+type Ctx = Pick<S, 'unit' | 'cplx' | 'ans' | 'mem' | 'vars'>;
+export const work = (src: string, s: Ctx, unit = s.unit): Answer => evaluateExpression(src, unit, { Ans: typeof s.ans === 'number' ? s.ans : math.complex(s.ans.re, s.ans.im), M: s.mem, ...s.vars }, s.cplx || typeof s.ans !== 'number');
+const naming = (src: string) => src.match(/^\s*([A-Za-z][A-Za-z0-9_]*)\s*=(?!=)\s*(.*)$/s);
+/** What the display shows while a sum is still being typed. */
+export const preview = (s: S): Answer => { const n = naming(s.line); return work(n ? n[2] : s.line, s); };
+const hash = () => { const m = location.hash.slice(1) as Mode; return MODES.includes(m) ? m : null; };
+
 export const useStore = create<S>((set, get) => ({
-  ...base, ...restore(),
-  set: (p) => set(p), cfg: (p) => set((s) => ({ settings: { ...s.settings, ...p } })),
-  type: (t, back = 0) => set((s) => { let e = s.expr, c = s.caret; if (s.final) { e = /^[-+*/^!%]|^\^/.test(t) ? 'Ans' : ''; c = e.length; } /* step over a closing bracket that is already there */ if (t === ')' && e[c] === ')') return { caret: c + 1, final: false }; const n = e.slice(0, c) + t + e.slice(c); return n.length > 200 ? {} : { expr: n, caret: c + t.length - back, ...live(s, n) }; }),
-  equals: () => { const s = get(), e = s.expr.trim(); if (!e || s.final) return; const r = evaluateExpression(e, s.unit, { Ans: s.ans }); if (r.value === null) return void set({ answer: '', shown: e, final: false }); set({ shown: e, final: true, answer: r.formatted, ans: r.value, hist: [{ e, a: r.formatted, u: s.unit }, ...s.hist.filter((h) => h.e !== e)].slice(0, 60) }); },
-  key: (k) => { const s = get(), cur = () => { const r = s.final ? s.ans : evaluateExpression(s.expr, s.unit, { Ans: s.ans }).value; return r; }; if (INSERT[k]) return s.type(...INSERT[k]); if (/^(\d+|[-+*/.])$/.test(k)) return s.type(k);
-    switch (k) { case 'eq': return s.equals(); case 'ac': return void set({ expr: '', caret: 0, answer: '', final: false, shown: '' }); case 'back': { if (s.final) return void set({ caret: s.expr.length, ...live(s, s.expr) }); if (!s.caret) return; const L = s.expr.slice(0, s.caret), m = L.match(/(?:a?(?:sin|cos|tan)|ln|log|abs|sqrt|cbrt|e\^|10\^)\($|Ans$/), k2 = m ? m[0].length : 1, tail = s.expr.slice(s.caret), n = L.slice(0, -k2) + (m && tail[0] === ')' ? tail.slice(1) : tail); return void set({ expr: n, caret: L.length - k2, ...live(s, n) }); }
-      case 'neg': { const e = s.final ? 'Ans' : s.expr, n = /^-\((.*)\)$/s.test(e) ? e.slice(2, -1) : /^-[\w.]+$/.test(e) ? e.slice(1) : /^[\w.]+$/.test(e) || !e ? `-${e}` : `-(${e})`; return void set({ expr: n, caret: n.length, ...live(s, n) }); } case 'unit': { const unit = s.unit === 'deg' ? 'rad' : 'deg'; set({ unit }); if (!s.final) set(live({ ...s, unit }, s.expr)); return; } case 'mc': return void set({ mem: 0 }); case 'mr': return s.type(formatNumber(s.mem).replace(/,/g, '')); case 'm+': case 'm-': { const v = cur(); if (v !== null) set({ mem: s.mem + (k === 'm+' ? v : -v) }); } } },
-  edit: (i, p) => set((s) => { const entries = s.entries.map((e) => (e.id === i ? { ...e, ...p } : e)); return { entries, vars: p.raw === undefined ? s.vars : grow(entries, s.vars) }; }), add: (raw = '') => set((s) => { if (s.entries.length >= 12) return {}; const used = s.entries.map((e) => e.color), color = COLORS.findIndex((_, i) => !used.includes(i)), entries = [...s.entries, { id: id(), raw, on: true, color: color < 0 ? s.entries.length % 8 : color, t0: 0, t1: 6.2832 }]; return { entries, vars: grow(entries, s.vars) }; }), remove: (i) => set((s) => ({ entries: s.entries.filter((e) => e.id !== i) })), dial: (k, p) => set((s) => ({ vars: { ...s.vars, [k]: { ...(s.vars[k] ?? { v: 1, min: -5, max: 5 }), ...p } } })),
-  load: (raws, vars = {}, t = [0, 6.2832], s = 1) => { const entries = raws.map((raw, i) => ({ id: id(), raw, on: true, color: i, t0: t[0], t1: t[1] })); set({ entries, vars: grow(entries, Object.fromEntries(Object.entries(vars).map(([k, [v, min, max]]) => [k, { v, min, max }]))), win: { cx: 0, cy: 0, s } }); },
-  tick: (dt) => { const s = get(); if (!Object.values(s.vars).some((d) => d.play)) return; const v = { ...s.vars }; for (const k in v) if (v[k].play) { const d = v[k], w = d.max - d.min || 1; let n = d.v + dt * w * 0.12; if (n > d.max) n = d.min + (n - d.min) % w; v[k] = { ...d, v: n }; } set({ vars: v }); },
+  ...start(), ...(hash() ? { mode: hash()! } : {}), line: '', fresh: false, bad: '', now: null,
+  set: (p) => set(p), type: (line) => set({ line, fresh: false, bad: '', now: null }), keep: (k, v) => set((s) => ({ kept: { ...s.kept, [k]: v } })),
+  equals: () => {
+    const s = get(); if (!s.line.trim()) return; const n = naming(s.line), src = n ? n[2] : s.line; if (n && TAKEN.has(n[1])) return set({ bad: `${n[1]} already means something. Pick another name.` }); const r = work(src, s); if (r.error || !r.formatted) return set({ bad: r.error ?? 'Something is missing' }); if (n && r.value === null) return set({ bad: 'A letter can hold a real number only' });
+    const l: Line = { id: id(), src: s.line.trim(), out: r.formatted, v: r.value, z: r.z, unit: s.unit, name: n?.[1] }; set({ tape: [l, ...s.tape].slice(0, 200), ans: r.z ?? r.value!, now: l, fresh: true, bad: '', ...(n ? { vars: { ...s.vars, [n[1]]: r.value! } } : {}) });
+  },
+  store: (name, v) => set((s) => ({ vars: { ...s.vars, [name]: v } })), drop: (name) => set((s) => { const vars = { ...s.vars }; delete vars[name]; return { vars }; }),
+  memory: (k) => { const s = get(); if (k === 'clear') return set({ mem: 0 }); const r = s.line.trim() && !s.fresh ? preview(s) : null, v = r ? r.value : typeof s.ans === 'number' ? s.ans : null; if (v === null) return set({ bad: 'Memory needs a real number' }); set({ mem: s.mem + (k === 'add' ? v : -v), bad: '' }); },
+  clear: () => set({ tape: [], now: null }), remove: (i) => set((s) => ({ tape: s.tape.filter((l) => l.id !== i) })), load: (l) => set({ line: l.src, fresh: true, now: l, bad: '', ans: l.z ?? l.v ?? 0 }),
 }));
-let timer = 0; useStore.subscribe((s) => { clearTimeout(timer); timer = window.setTimeout(() => { if (sessionStorage.getItem('mathforge.guest')) return; try { localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(persisted.map((k) => [k, s[k]])))); } catch { /* private mode */ } }, 500); });
-/** Lessons and games borrow the bench. What you had on it comes back afterwards. */
-let kept: Partial<S> | null = null; const OWN = ['expr', 'caret', 'shown', 'answer', 'final', 'unit', 'entries', 'vars', 'win', 'ctab', 'f', 'x0', 'order', 'showD', 'a', 'b', 'n', 'rule', 'c0', 'terms', 'at', 'eq', 'lf', 'la', 'lb', 'bore', 'metal', 'discs', 'section', 'pins'] as const;
-export const borrow = () => { if (kept) return; const s = useStore.getState(); kept = Object.fromEntries(OWN.map((k) => [k, s[k]])) as Partial<S>; sessionStorage.setItem('mathforge.guest', '1'); }; export const giveBack = () => { if (!kept) return; const k = kept; kept = null; sessionStorage.removeItem('mathforge.guest'); useStore.setState(k); }; sessionStorage.removeItem('mathforge.guest');
+let t = 0; useStore.subscribe((s) => { clearTimeout(t); t = window.setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(Object.keys(base).map((k) => [k, s[k as keyof Saved]])))); } catch { /* private window */ } }, 250); });
+/** A value that is still there tomorrow. */
+export function useKept<T>(key: string, first: T): [T, (v: T) => void] { const v = useStore((s) => s.kept[key]) as T | undefined, keep = useStore((s) => s.keep); return [v === undefined ? first : v, (x) => keep(key, x)]; }
+export const COLORS = ['var(--c0)', 'var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)', 'var(--c5)'];

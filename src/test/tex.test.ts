@@ -1,0 +1,3 @@
+import { expect, it } from 'vitest';
+import { toTex } from '../ui/tex';
+it.each([['-(1/30)*x^5', '-\\frac{1}{30}\\,x^{5}'], ['200+15%', '200+15\\%'], ['(x+1)^2', '\\left(x+1\\right)^{2}'], ['(1/2)^2', '\\left(\\frac{1}{2}\\right)^{2}'], ['a*(-b*c)', 'a\\,\\left(-b\\,c\\right)'], ['-2^2', '-2^{2}'], ['2*3', '2\\times 3'], ['1-(2-3)', '1-\\left(2-3\\right)'], ['(a/b)/c', '\\frac{\\frac{a}{b}}{c}'], ['(-2)^2', '\\left(-2\\right)^{2}'], ["12°30'36\"*2", "12^{\\circ}30'36''\\times 2"], ['2x/3', '\\frac{2\\,x}{3}'], ['(1+2)*3', '\\left(1+2\\right)\\times 3'], ['1.5e-9', '1.5\\times 10^{-9}'], ['3+(-2)', '3+\\left(-2\\right)']])('%s', (a, b) => expect(toTex(a)).toBe(b));

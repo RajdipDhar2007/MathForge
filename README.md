@@ -1,72 +1,76 @@
 <div align="center">
 
-<a href="https://rajdipdhar2007.github.io/MathForge/"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/hero-still.webp"><img src="docs/art/hero.webp" width="100%" alt="MathForge: the name as red-hot iron on a forge wall. A hammer strikes a glowing bar on the anvil and sparks fly"></picture></a>
+<a href="https://rajdipdhar2007.github.io/MathForge/"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/hero-still.webp"><img src="docs/art/hero.webp" width="100%" alt="MathForge: ten big calculator keys spell the name and an equals sign. As each one goes down, the display types 7 × 8 + 144 ÷ 6 and answers 80"></picture></a>
 
-### Maths you can hold: a calculator, a graph plate, a calculus bench and a lathe, in a working forge.
+### An advanced scientific calculator that shows its working.
 
-<a href="https://rajdipdhar2007.github.io/MathForge/"><img src="docs/art/open.svg" width="330" alt="Open MathForge. Free, opens in your browser"></a>
+<a href="https://rajdipdhar2007.github.io/MathForge/"><img src="docs/art/open.svg" width="330" alt="Open MathForge. Free, no account needed"></a>
 
-No account, works offline after the first visit
-
-![React 19](https://img.shields.io/badge/React_19-7A2E12?style=for-the-badge&logo=react&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript_6-A8431A?style=for-the-badge&logo=typescript&logoColor=white)
-![three.js](https://img.shields.io/badge/three.js-2B2622?style=for-the-badge&logo=threedotjs&logoColor=white)
-[![Test and publish](https://img.shields.io/github/actions/workflow/status/RajdipDhar2007/MathForge/pages.yml?style=for-the-badge&label=tests&color=D9601A)](https://github.com/RajdipDhar2007/MathForge/actions/workflows/pages.yml)
-![MIT](https://img.shields.io/badge/license-MIT-E89A2C?style=for-the-badge)
+![React 19](https://img.shields.io/badge/React_19-3B464C?style=for-the-badge&logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript_6-2E7F78?style=for-the-badge&logo=typescript&logoColor=white)
+[![Test and publish](https://img.shields.io/github/actions/workflow/status/RajdipDhar2007/MathForge/pages.yml?style=for-the-badge&label=tests&color=E8501C)](https://github.com/RajdipDhar2007/MathForge/actions/workflows/pages.yml)
+![MIT](https://img.shields.io/badge/license-MIT-E09A2B?style=for-the-badge)
 
 </div>
 
-<a name="see-it-in-action"></a>
-<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/title-see-still.webp"><img src="docs/art/title-see.webp" width="100%" alt="See it work: See it in action"></picture>
+MathForge is a full scientific calculator with graphs, equations, calculus, matrices, statistics, units and a programmer mode beside it. It is for students, engineers and anyone who wants the answer and the reason for it. It works on phones, and offline after the first visit.
 
-<a href="https://rajdipdhar2007.github.io/MathForge/"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/show-still.webp"><img src="docs/art/show.webp" width="100%" alt="A laptop on the forge bench plays real MathForge screens, the calculator, the graph plate, the lathe and a lesson, between glowing iron pi, sigma, root and infinity signs"></picture></a>
+<a name="see-it-in-action"></a>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/title-see-still.webp"><img src="docs/art/title-see.webp" width="100%" alt="In action: See it in action"></picture>
+
+<a href="https://rajdipdhar2007.github.io/MathForge/"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/show-still.webp"><img src="docs/art/show.webp" width="100%" alt="A monitor on a desk plays real MathForge screens: calculate, graph, solve, calculus, matrix and statistics. A small calculator beside it presses its own keys"></picture></a>
 
 <table>
 <tr>
-<td width="50%"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/calculator-still.webp"><img src="docs/media/calculator.webp" width="100%" alt="Real recording: the keys of the 3D brass calculator go down as 7 times 8 plus 144 divided by 6 is typed"></picture><br><sub><b>Calculate.</b> Every key moves and clicks.</sub></td>
-<td width="50%"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/graph-still.webp"><img src="docs/media/graph.webp" width="100%" alt="Real recording: a slider changes a sine curve made of glowing wire on a steel plate"></picture><br><sub><b>Graph.</b> Curves are glowing wire on a steel plate.</sub></td>
+<td width="50%"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/calculator-still.webp"><img src="docs/media/calculator.webp" width="100%" alt="Real recording: keys are pressed for 7 × 8 + 144 ÷ 6, then √12 + sin 60, and each answer is added to the tape"></picture><br><sub><b>Calculate.</b> √12 + sin 60° is exactly 5√3/2.</sub></td>
+<td width="50%"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/graph-still.webp"><img src="docs/media/graph.webp" width="100%" alt="Real recording: a slider plays, the sine curve grows and shrinks, and the graph is zoomed and moved"></picture><br><sub><b>Graph.</b> Play a slider, zoom and move.</sub></td>
 </tr>
 <tr>
-<td><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/lathe-still.webp"><img src="docs/media/lathe.webp" width="100%" alt="Real recording: the lathe cuts a goblet from the formula of its outline, with sparks flying"></picture><br><sub><b>Lathe.</b> A formula becomes a solid piece of metal.</sub></td>
-<td><img src="docs/media/calculus.webp" width="100%" alt="Screenshot: the calculus bench shows a curve, its tangent bar, its derivative and each rule used"><br><sub><b>Calculus.</b> A steel bar shows the slope, with every rule explained.</sub></td>
+<td><img src="docs/media/calculus.webp" width="100%" alt="Screenshot: the area under x cubed minus 3x from 0 to 2, shaded, with its antiderivative"><br><sub><b>Calculus.</b> Drag the two handles to change the area.</sub></td>
+<td><img src="docs/media/matrix.webp" width="100%" alt="Screenshot: the inverse of a 3 by 3 matrix in exact fractions, with every row move shown"><br><sub><b>Matrix.</b> Exact fractions, one row move at a time.</sub></td>
 </tr>
 </table>
 
 <sub>These four are real captures of the running app.</sub>
 
-<a name="four-machines"></a>
-<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/title-modes-still.webp"><img src="docs/art/title-modes.webp" width="100%" alt="Four machines"></picture>
+<a name="eight-tools"></a>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/title-tools-still.webp"><img src="docs/art/title-tools.webp" width="100%" alt="Eight tools"></picture>
 
-MathForge is a maths workshop inside a blacksmith's forge. It is for students, and for anyone who wants an answer and a reason for it.
-
-| Machine | What it does |
+| Tool | What it does |
 |---|---|
-| **Calculator** | Scientific keys, memory, degrees or radians, and the working shown step by step. Includes physical constants and unit conversion. It takes order seriously: `2+3*4` is 14. |
-| **Graph plate** | Draws `y = f(x)`, `x^2+y^2 = 25`, `y < x+1`, `r = 2cos(3t)` and `(cos(t), sin(2t))`. Marks zeros, tops, bottoms and crossings. Any other letter becomes a dial. A pattern book holds 23 curves to start from. |
-| **Calculus bench** | Slope with a step-by-step derivative of any order, area with bars you can count, Taylor series, limits, and solving equations. |
-| **Lathe** | Spins a formula into a solid. Gives volume, surface and weight in iron, copper, brass, silver, gold or titanium, cuts it in half, and saves an STL for a 3D printer. |
+| **Calculate** | Scientific keys with SHIFT, memory, degrees or radians, and complex numbers. Sums, products, roots, logs in any base, factorials, choose and arrange, degrees-minutes-seconds, percent, and your own letters. A tape keeps every line with its steps. |
+| **Graph** | `y = f(x)`, circles and other equations, `y > x^2 - 4`, polar and parametric curves, and curves in pieces. Marks zeros, tops, bottoms and crossings. Letters become sliders you can play. Includes a table of values. |
+| **Solve** | Equations, systems and inequalities, with the answer marked on a graph. |
+| **Calculus** | Slope with every rule explained, area with bars you can count, series and limits. |
+| **Matrix** | Ten operations, including inverse, determinant, powers, row reduction, eigenvalues and A·X = B. |
+| **Statistics** | One list with a histogram and box plot, best-fit lines and curves for pairs, and chances: normal, Student t, binomial, Poisson and more. |
+| **Units** | Type once and see every unit in that group at the same time. |
+| **Programmer** | Decimal, hex, octal and binary together, bit operations, 8 to 64 bits, signed or not. Press a bit to flip it. |
 
-<a name="learn-and-play"></a>
-<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/title-play-still.webp"><img src="docs/art/title-play.webp" width="100%" alt="Learn and play"></picture>
-
-- **10 short lessons**, each done with your hands on a machine: what comes first, degrees and radians, moving a curve, waves, slope, the four rules, area, the big surprise that links them, spinning solids, and building sin from powers.
-- **Hammer time:** mental maths. Every right answer is a blow on hot metal, and you forge seven pieces. You can turn the clock off.
-- **Order book:** 16 orders. Bend a glowing wire into the groove a customer sent.
-- **Pour by eye:** say how much metal fits under a curve before you pour it.
-- **Weigh-in:** turn a part that weighs exactly what was asked.
-- **Progress:** a shelf of forged pieces, 14 medals, 8 ranks, new finishes for the calculator, and three small ideas a day. Skipping a day costs nothing.
+The Calculate page also has a drawer of functions and physical constants, each one press away.
 
 <details>
 <summary><b>Keyboard</b></summary>
 
 | Key | Does |
 |---|---|
-| `0`-`9` `+` `-` `*` `/` | calculator keys |
-| `Enter` `Backspace` `Esc` | work it out, delete, clear |
-| `Alt` + `1` to `6` | change bench |
-| arrows, `+` `-` `Home` | move, zoom and reset the view |
+| type as usual: `2^3` `sqrt(2)` `sin(30)` `5!` `200 + 15%` | enters the sum |
+| `Enter` or `=` | work it out |
+| `Esc` | clear |
+| `↑` `↓` | earlier lines |
+| `Alt` + `1` to `8` | change tool |
 
 </details>
+
+<a name="exact-answers"></a>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/title-exact-still.webp"><img src="docs/art/title-exact.webp" width="100%" alt="Exact answers"></picture>
+
+- When an answer has a simple exact form, such as √2/2, 5/6 or π/3, you see it next to the decimal. It is shown only if it matches to 14 digits.
+- Answers carry about 15 digits and show 12.
+- It takes order seriously: `2+3*4` is 14, and `-2^2` is −4, because a power binds before a minus sign.
+- `log` is base 10 and `ln` is natural. Graph and Calculus always use radians.
+- Every antiderivative is checked by differentiating it again. If MathForge knows no formula, it says so and gives the number.
+- Solutions, zeros and crossings are searched for in a range it tells you, so extremely thin wiggles can be missed. Limits are worked out by getting closer and closer, which is strong evidence and not a proof.
 
 <a name="quick-start"></a>
 <picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/title-start-still.webp"><img src="docs/art/title-start.webp" width="100%" alt="Quick start"></picture>
@@ -78,39 +82,34 @@ git clone https://github.com/RajdipDhar2007/MathForge.git
 cd MathForge
 npm install
 npm run dev       # start it on your computer
-npm test          # 109 tests of the maths
+npm test          # 151 tests of the maths and how it is written
 npm run build     # type check and build into dist/
 ```
 
-<a name="inside-the-forge"></a>
-<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/title-inside-still.webp"><img src="docs/art/title-inside.webp" width="100%" alt="Inside the forge"></picture>
+<a name="under-the-hood"></a>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/title-inside-still.webp"><img src="docs/art/title-inside.webp" width="100%" alt="Under the hood"></picture>
 
 ```
-src/math/   calculator, graph tracing, derivatives with steps, integrals, limits, solving
-src/gl/     the forge, calculator, plate, lathe, anvil, metals, and automatic quality
-src/data/   lessons, orders, curve patterns, constants
-src/game/   questions, progress and sound
-src/ui/     the panels
+src/math/   calculator, exact forms, steps, graphs, calculus, algebra, statistics, number bases
+src/data/   constants and units
+src/ui/     the calculator, the eight tools and the graph paper
 ```
 
 - Formulas are read by mathjs and compiled. The text you type is never run as code.
-- Every antiderivative is checked by differentiating it again. If MathForge knows no formula, it says so and gives the number.
-- The picture lowers its own quality if a device struggles. Without WebGL 2 it falls back to flat drawings.
-- It works on phones and with a keyboard, and stays calm when your device asks for reduced motion.
-- **Why it changed:** version 1 used React 18 and Tailwind with a flat canvas. This version uses React 19, plain CSS and three.js, because real metal, light and moving machines need real 3D.
+- Your work stays on your device.
+- It has light and dark themes, works with a keyboard, and stays calm when your device asks for reduced motion.
+- **Why it changed:** version 2 put the maths in a 3D blacksmith's forge with a lathe and games. Version 3 removes them, and three.js with them. What is left is a faster, clearer calculator that does much more maths.
 
-**How exact is it?** The calculator keeps about 15 digits and shows 12. Zeros and crossings are searched for in the window you see, so extremely thin wiggles can be missed. Limits are worked out by getting closer and closer, which is strong evidence and not a proof.
-
-**Credits:** foundry hall, metal, brick, wood, hammer and vice from [Poly Haven](https://polyhaven.com) (CC0). Physical constants from [CODATA 2022, NIST](https://physics.nist.gov/cuu/Constants/). Metal densities from the CRC Handbook. Built with [three.js](https://threejs.org), [mathjs](https://mathjs.org), [React](https://react.dev), [KaTeX](https://katex.org) and [zustand](https://github.com/pmndrs/zustand).
+**Credits:** physical constants from [CODATA 2022, NIST](https://physics.nist.gov/cuu/Constants/). Built with [mathjs](https://mathjs.org), [React](https://react.dev), [KaTeX](https://katex.org) and [zustand](https://github.com/pmndrs/zustand).
 
 <a name="contributing"></a>
-<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/title-join-still.webp"><img src="docs/art/title-join.webp" width="100%" alt="Lend a hand: Contributing"></picture>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/title-join-still.webp"><img src="docs/art/title-join.webp" width="100%" alt="Contribute: Contributing"></picture>
 
-Ideas, bug reports and new orders for the order book are welcome. Fork it, make a branch, run `npm test`, `npm run lint` and `npm run build`, then open a pull request.
+Ideas and bug reports are welcome. Fork it, make a branch, run `npm test`, `npm run lint` and `npm run build`, then open a pull request.
 
 <div align="center">
 
-<a href="https://github.com/RajdipDhar2007/MathForge/stargazers"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/foot-still.webp"><img src="docs/art/foot.webp" width="100%" alt="Strike a star: white-hot iron letters and a star lying in burning coals"></picture></a>
+<a href="https://github.com/RajdipDhar2007/MathForge/stargazers"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/foot-still.webp"><img src="docs/art/foot.webp" width="100%" alt="Press a star: calculator keys spell it out, ending in an orange key with a star"></picture></a>
 
 <sub>The films on this page are 3D scenes built and path traced in Blender for this README. The screens in them play the app's real screenshots. Models and textures from <a href="https://polyhaven.com">Poly Haven</a> (CC0).</sub>
 
